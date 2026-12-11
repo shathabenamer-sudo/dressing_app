@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../database/database_helper.dart';
+
 class AddNewClothesScreen extends StatefulWidget {
-  const AddNewClothesScreen({super.key});
+  final String categoryName;
+  const AddNewClothesScreen({super.key, required this.categoryName});
 
   @override
   State<AddNewClothesScreen> createState() => _AddNewClothesScreenState();
@@ -51,6 +54,7 @@ class _AddNewClothesScreenState extends State<AddNewClothesScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            Text(widget.categoryName),
             // PHOTO BOX
             GestureDetector(
               onTap: _pickImage,
@@ -135,18 +139,15 @@ class _AddNewClothesScreenState extends State<AddNewClothesScreen> {
 
             ElevatedButton(
               onPressed: () async {
-                String? imagePath;
+                if (_image == null) return;
 
-                if (_image != null) {
-                  imagePath = await _saveImage();
+                String? imagePath = await _saveImage();
+
+                if (imagePath != null) {
+                  await _insertClothes(imagePath);
+
+                  Navigator.pop(context, true);
                 }
-
-                Navigator.pop(context, {
-                  'image': imagePath,
-                  'color': _color,
-                  'style': _style,
-                  'season': _season,
-                });
               },
               child: const Text('Save'),
             ),
@@ -155,4 +156,16 @@ class _AddNewClothesScreenState extends State<AddNewClothesScreen> {
       ),
     );
   }
+  Future<void> _insertClothes(String imagePath) async {
+  final db = await dbhelper.database;
+  await db.insert('clothes', {
+    'category': widget.categoryName,
+    'imagePath': imagePath,
+    'color': _color,
+    'style': _style,
+    'season': _season,
+  });
 }
+}
+
+

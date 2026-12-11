@@ -1,10 +1,9 @@
 import 'dart:io';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'add_new_clothes_screen.dart';
+import '../../database/database_helper.dart';
 
 class CategoryScreen extends StatefulWidget {
   final String categoryName;
@@ -25,15 +24,17 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   Future<void> loadClothes() async {
-    final prefs = await SharedPreferences.getInstance();
+    final db = await dbhelper.database;
 
-    final savedClothes = prefs.getString(widget.categoryName);
+    final savedClothes = await db.query(
+      'clothes',
+      where: 'category = ?',
+      whereArgs: [widget.categoryName],
+    );
 
-    if (savedClothes != null) {
-      setState(() {
-        clothes = List<Map<String, dynamic>>.from(jsonDecode(savedClothes));
-      });
-    }
+    setState(() {
+      clothes = savedClothes;
+    });
   }
 
   @override
@@ -55,7 +56,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
               itemCount: clothes.length,
 
               itemBuilder: (context, index) {
-                final String imagePath = clothes[index]['image'];
+                final String imagePath = clothes[index]['imagePath'];
 
                 return Stack(
                   children: [
@@ -70,12 +71,22 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       right: 5,
                       child: IconButton(
                         onPressed: () async {
-                          await File(imagePath).delete();
-                          setState(() {
-                            clothes.removeAt(index);
-                          });
+                          final db = await dbhelper.database;
+                          await db.delete(
+                            'clothes',
+                            where: 'id = ?',
+                            whereArgs: [clothes[index]['id']],
+                          );
+                          final file = File(imagePath);
+
+                          if (await file.exists()) {
+                            await file.delete();
+                          }
                         },
-                        icon: const Icon(Icons.delete, color: Colors.red),
+                        icon: const Icon(
+                          Icons.delete,
+                          color: Color.fromARGB(255, 76, 76, 76),
+                        ),
                       ),
                     ),
                   ],
@@ -88,18 +99,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
           final newClothes = await Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => const AddNewClothesScreen(),
+              builder: (context) =>
+                  AddNewClothesScreen(categoryName: widget.categoryName),
             ),
           );
 
-          if (newClothes != null && newClothes['image'] != null) {
-            setState(() {
-              clothes.add(newClothes);
-            });
-
-            final prefs = await SharedPreferences.getInstance();
-
-            await prefs.setString(widget.categoryName, jsonEncode(clothes));
+          if (newClothes == true) {
+            await loadClothes();
           }
         },
 
