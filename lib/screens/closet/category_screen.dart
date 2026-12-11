@@ -57,7 +57,29 @@ class _CategoryScreenState extends State<CategoryScreen> {
               itemBuilder: (context, index) {
                 final String imagePath = clothes[index]['image'];
 
-                return Image.file(File(imagePath), fit: BoxFit.cover);
+                return Stack(
+                  children: [
+                    Image.file(
+                      File(imagePath),
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                    ),
+                    Positioned(
+                      top: 5,
+                      right: 5,
+                      child: IconButton(
+                        onPressed: () async {
+                          await File(imagePath).delete();
+                          setState(() {
+                            clothes.removeAt(index);
+                          });
+                        },
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                      ),
+                    ),
+                  ],
+                );
               },
             ),
 
