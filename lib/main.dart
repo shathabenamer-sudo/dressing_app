@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/closet/closet_screen.dart';
+import 'screens/outfits/create_outfit_screen.dart';
 
 void main() {
   runApp(const DressingApp());
@@ -96,19 +97,21 @@ class OutfitsPage extends StatelessWidget {
         child: Text('No outfits yet', style: TextStyle(fontSize: 18)),
       ),
 
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const CreateOutfitScreen()),
+          );
+
           // We will add the Create Outfit page here later.
         },
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Create an Outfit'),
       ),
     );
   }
 }
-
-// ─────────────────────────────
-// CLOSET PAGE
-// ─────────────────────────────
 
 // ─────────────────────────────
 // INSPIRATION PAGE
