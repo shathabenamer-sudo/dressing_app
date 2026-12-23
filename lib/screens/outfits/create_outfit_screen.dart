@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'manual_outfit_screen.dart';
+
 class CreateOutfitScreen extends StatefulWidget {
   const CreateOutfitScreen({super.key});
 
@@ -11,6 +13,22 @@ class _CreateOutfitScreenState extends State<CreateOutfitScreen> {
   String? selectedStyle;
   String? selectedSeason;
   String? selectedOccasion;
+
+  bool checkSelections() {
+    if (selectedStyle == null ||
+        selectedSeason == null ||
+        selectedOccasion == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select all options before proceeding.'),
+        ),
+      );
+
+      return false;
+    }
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,19 +133,31 @@ class _CreateOutfitScreenState extends State<CreateOutfitScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  // Manual outfit creation
+                  if (checkSelections()) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ManualOutfitScreen(
+                          style: selectedStyle!,
+                          season: selectedSeason!,
+                          occasion: selectedOccasion!,
+                        ),
+                      ),
+                    );
+                  }
                 },
                 icon: const Icon(Icons.checkroom),
                 label: const Text('Create Manually'),
               ),
-              
             ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  // AI-powered outfit creation
+                  if (checkSelections()) {
+                    // AI-powered outfit creation
+                  }
                 },
                 icon: const Icon(Icons.auto_fix_high),
                 label: const Text('Create it for me'),
