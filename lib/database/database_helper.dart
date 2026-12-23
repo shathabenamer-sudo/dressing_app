@@ -31,6 +31,28 @@ class DatabaseHelper {
           season TEXT
         )
       ''');
+        await db.execute('''
+       CREATE TABLE outfits(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          style TEXT,
+          season TEXT,
+          occasion TEXT,
+          createdAt TEXT
+        )''');
+
+        await db.execute('''
+      CREATE TABLE outfit_items(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        outfitId INTEGER NOT NULL,
+        clothingId INTEGER NOT NULL,
+        FOREIGN KEY(outfitId)
+          REFERENCES outfits(id)
+          ON DELETE CASCADE,
+        FOREIGN KEY(clothingId)
+          REFERENCES clothes(id)
+          ON DELETE CASCADE
+  )
+''');
       },
       onUpgrade: ((db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -47,7 +69,7 @@ class DatabaseHelper {
             Create Table outfit_items(
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               outfitId INTEGER,
-              clothingId  INTEGER,
+              clothingId  INTEGER
              
             )
           ''');
