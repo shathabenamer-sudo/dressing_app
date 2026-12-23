@@ -12,6 +12,12 @@ class DatabaseHelper {
     return _database!;
   }
 
+  Future<List<Map<String, dynamic>>> getAllClothes() async {
+    final db = await database;
+
+    return await db.query('clothes');
+  }
+
   Future<Database> initDatabase() async {
     String path = join(await getDatabasesPath(), 'clothes.db');
     return await openDatabase(
