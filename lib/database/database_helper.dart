@@ -16,7 +16,10 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'clothes.db');
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
       onCreate: (db, version) async {
         await db.execute('''
         CREATE TABLE clothes(
@@ -29,6 +32,29 @@ class DatabaseHelper {
         )
       ''');
       },
+      onUpgrade: ((db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('''
+            Create Table outfits(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              style TEXT,
+              season TEXT,
+              occasion TEXT,
+              createdAt TEXT
+            ) 
+          ''');
+          await db.execute('''
+            Create Table outfit_items(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              outfitId INTEGER,
+              clothingId  INTEGER,
+              FOREIGN KEY(outfitId) REFERENCES outfits(id) ON DELETE CASCADE,
+              FOREIGN KEY(clothingId) REFERENCES clothes(id)ON DELETE CASCADE
+             
+            )
+          ''');
+        }
+      }),
     );
   }
 }
